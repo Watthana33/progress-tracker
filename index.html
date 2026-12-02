@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบติดตามการดำเนินงาน | Progress Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Supabase JS Client (ใช้เมื่อเชื่อมต่อ Supabase) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Top Navigation -->
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">
+                    <div class="brand-icon" id="brand-logo-box" aria-hidden="true">
+                        <svg id="brand-default-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 11l3 3L22 4"></path>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                        </svg>
+                        <img id="brand-logo-img" class="hidden" alt="โลโก้ระบบ">
+                    </div>
+                    <div>
+                        <h1 class="brand-title" id="brand-title-text">ระบบติดตามการดำเนินงาน</h1>
+                        <p class="brand-subtitle" id="brand-subtitle-text">Progress Tracker &amp; Milestone Dashboard</p>
+                    </div>
+                </div>
+
+                <div class="topbar-actions admin-only" id="topbar-actions">
+                    <button id="btn-role-switch" class="status-pill role-pill" type="button" title="สลับเป็นมุมมองผู้ใช้งานทั่วไป">
+                        <span class="role-icon">🛡️</span>
+                        <span id="role-status-text">สิทธิ์: Admin</span>
+                    </button>
+                    <button id="btn-admin-settings" class="btn btn-secondary super-admin-only" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                        ตั้งค่าหลังบ้าน
+                    </button>
+                    <button id="btn-db-status" class="status-pill status-local super-admin-only" type="button" title="ตั้งค่าการเชื่อมต่อฐานข้อมูล Supabase">
+                        <span class="status-dot"></span>
+                        <span id="db-status-text">โหมดทดลอง (Local)</span>
+                    </button>
+                    <button id="btn-import-sheet" class="btn btn-secondary" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        นำเข้า Google Sheet
+                    </button>
+                    <button id="btn-export-csv" class="btn btn-secondary" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        ส่งออก CSV
+                    </button>
+                    <button id="btn-add-task" class="btn btn-primary" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        เพิ่มงานใหม่
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Section 1: KPI Cards (Top Row) -->
+            <section class="kpi-stack" aria-label="สรุปจำนวนงาน">
+                <div class="card kpi-card kpi-total" data-filter-jump="all" role="button" tabindex="0">
+                    <div class="kpi-header">
+                        <span class="kpi-label">งานทั้งหมด</span>
+                        <span class="kpi-badge badge-neutral">All</span>
+                    </div>
+                    <div id="kpi-total-count" class="kpi-value">0</div>
+                    <div class="kpi-foot">รายการในระบบ</div>
+                </div>
+
+                <div class="card kpi-card kpi-done" data-filter-jump="completed" role="button" tabindex="0">
+                    <div class="kpi-header">
+                        <span class="kpi-label">ดำเนินการสำเร็จ (100%)</span>
+                        <span class="kpi-badge badge-success">Done</span>
+                    </div>
+                    <div id="kpi-done-count" class="kpi-value">0</div>
+                    <div id="kpi-done-ratio" class="kpi-foot">0% ของงานทั้งหมด</div>
+                </div>
+
+                <div class="card kpi-card kpi-pending" data-filter-jump="incomplete" role="button" tabindex="0">
+                    <div class="kpi-header">
+                        <span class="kpi-label">ยังไม่สำเร็จ (&lt;100%)</span>
+                        <span class="kpi-badge badge-warning">In Progress</span>
+                    </div>
+                    <div id="kpi-pending-count" class="kpi-value">0</div>
+                    <div id="kpi-pending-ratio" class="kpi-foot">รออัปเดตความคืบหน้า</div>
+                </div>
+            </section>
+
+            <!-- Section 2: Donut Summary (Left) + Infographic Bar Chart (Right) -->
+            <section class="dashboard-split" aria-label="ภาพรวมและกราฟความคืบหน้า">
+                <div class="card donut-card">
+                    <h2 class="donut-card-title">สรุปผลการดำเนินงาน</h2>
+                    <div class="hero-chart-wrap">
+                        <svg class="donut-svg" viewBox="0 0 120 120" aria-hidden="true">
+                            <circle class="donut-track" cx="60" cy="60" r="50"></circle>
+                            <circle id="overview-donut-fill" class="donut-fill" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+                        </svg>
+                        <div class="donut-center">
+                            <span id="overview-percent" class="donut-value">0%</span>
+                            <span class="donut-label">ภาพรวมทั้งหมด</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card chart-section" aria-label="กราฟความคืบหน้าการดำเนินงานแต่ละรายการ">
+                    <div class="chart-header">
+                        <div>
+                            <h2 class="chart-title">กราฟแสดงความคืบหน้าการดำเนินงานแต่ละรายการ</h2>
+                            <p class="chart-subtitle" id="chart-subtitle-text">แสดง 5 รายการล่าสุดตามตัวกรองปัจจุบัน (คลิกที่รายการเพื่อดูรายละเอียด)</p>
+                        </div>
+                        <div class="chart-header-right">
+                            <div class="chart-legend">
+                                <span class="chart-legend-item"><span class="dot dot-orange"></span>&lt; 50%</span>
+                                <span class="chart-legend-item"><span class="dot dot-blue"></span>50% – 75%</span>
+                                <span class="chart-legend-item"><span class="dot dot-green"></span>100% เรียบร้อย</span>
+                            </div>
+                            <button type="button" id="btn-toggle-chart-all" class="action-mini hidden">แสดงทั้งหมด</button>
+                        </div>
+                    </div>
+                    <div id="infographic-chart" class="infographic-list">
+                        <!-- Rendered by app.js -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Task List & Filter Controls -->
+            <section class="card table-section" aria-label="รายการติดตามงาน">
+                <div class="toolbar">
+                    <div class="filter-tabs" role="tablist" aria-label="ตัวกรองสถานะงาน">
+                        <button class="tab-btn active" data-filter="all" role="tab" aria-selected="true">
+                            ทั้งหมด <span class="tab-count" id="count-all">0</span>
+                        </button>
+                        <button class="tab-btn" data-filter="completed" role="tab" aria-selected="false">
+                            สำเร็จแล้ว (100%) <span class="tab-count" id="count-completed">0</span>
+                        </button>
+                        <button class="tab-btn" data-filter="incomplete" role="tab" aria-selected="false">
+                            ยังไม่สำเร็จ <span class="tab-count" id="count-incomplete">0</span>
+                        </button>
+                    </div>
+
+                    <div class="toolbar-right">
+                        <div class="search-box">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="search" id="search-input" placeholder="ค้นหาชื่องาน, ผู้รับผิดชอบ, หมวดหมู่...">
+                        </div>
+                        <select id="assignee-filter" class="select-input" aria-label="กรองตามผู้รับผิดชอบ">
+                            <option value="all">ผู้รับผิดชอบทั้งหมด</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Task Matrix Table -->
+                <div class="table-wrap">
+                    <table class="task-table">
+                        <thead>
+                            <tr>
+                                <th class="col-title">ชื่องาน / รายละเอียด</th>
+                                <th class="col-assignee">ผู้รับผิดชอบ</th>
+                                <th class="col-milestone text-center">25%</th>
+                                <th class="col-milestone text-center">50%</th>
+                                <th class="col-milestone text-center">75%</th>
+                                <th class="col-milestone text-center">100%<br><small>เรียบร้อย</small></th>
+                                <th class="col-progress">ความคืบหน้า</th>
+                                <th class="col-actions text-right">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="task-tbody">
+                            <!-- Rendered by app.js -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="empty-state" class="empty-state hidden">
+                    <div class="empty-icon">📋</div>
+                    <h3>ไม่พบรายการงานที่ตรงกับเงื่อนไข</h3>
+                    <p>ลองเปลี่ยนคำค้นหา ตัวกรอง หรือกดปุ่ม "เพิ่มงานใหม่" เพื่อสร้างรายการแรก</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Slide-over Drawer: Task Detail & Add Extra Data -->
+    <div id="detail-backdrop" class="backdrop hidden"></div>
+    <aside id="detail-drawer" class="drawer hidden" aria-label="รายละเอียดงาน">
+        <div class="drawer-header">
+            <div>
+                <span id="detail-category-badge" class="badge badge-neutral">หมวดหมู่</span>
+                <h2 id="detail-title" class="drawer-title">ชื่องาน</h2>
+            </div>
+            <button id="btn-close-drawer" class="icon-btn" type="button" aria-label="ปิดหน้าต่าง">✕</button>
+        </div>
+
+        <div class="drawer-body">
+            <div class="detail-meta-grid">
+                <div class="meta-item">
+                    <span class="meta-label">ผู้รับผิดชอบ</span>
+                    <span id="detail-assignee" class="meta-value">-</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">กำหนดส่ง</span>
+                    <span id="detail-due-date" class="meta-value">-</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">สถานะปัจจุบัน</span>
+                    <span id="detail-status-pill" class="badge">-</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">อัปเดตล่าสุด</span>
+                    <span id="detail-updated-at" class="meta-value">-</span>
+                </div>
+            </div>
+
+            <div class="detail-block">
+                <h3>รายละเอียดงาน</h3>
+                <p id="detail-description" class="detail-desc">-</p>
+            </div>
+
+            <div class="detail-block">
+                <h3>ระดับความสำเร็จ (คลิกเพื่ออัปเดตทันที)</h3>
+                <div class="stepper-grid" id="detail-stepper">
+                    <button type="button" class="step-card" data-step="25">
+                        <span class="step-check">✓</span>
+                        <span class="step-pct">25%</span>
+                        <span class="step-text">เริ่มต้นดำเนินการ</span>
+                    </button>
+                    <button type="button" class="step-card" data-step="50">
+                        <span class="step-check">✓</span>
+                        <span class="step-pct">50%</span>
+                        <span class="step-text">ดำเนินการครึ่งทาง</span>
+                    </button>
+                    <button type="button" class="step-card" data-step="75">
+                        <span class="step-check">✓</span>
+                        <span class="step-pct">75%</span>
+                        <span class="step-text">ใกล้แล้วเสร็จ</span>
+                    </button>
+                    <button type="button" class="step-card" data-step="100">
+                        <span class="step-check">✓</span>
+                        <span class="step-pct">100%</span>
+                        <span class="step-text">ดำเนินการเรียบร้อย</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Section: เพิ่มข้อมูลเพิ่มเติม (Extra Notes / Updates) -->
+            <div class="detail-block">
+                <div class="block-header">
+                    <h3>บันทึกและข้อมูลเพิ่มเติม</h3>
+                    <span id="detail-notes-count" class="badge badge-neutral">0 รายการ</span>
+                </div>
+
+                <form id="form-add-note" class="note-form">
+                    <textarea id="note-input" rows="2" placeholder="เพิ่มรายละเอียดเพิ่มเติม หมายเหตุ ลิงก์เอกสาร หรือรายงานความคืบหน้า..." required></textarea>
+                    <div class="note-form-actions">
+                        <input type="text" id="note-author" placeholder="ชื่อผู้บันทึก (ไม่บังคับ)">
+                        <button type="submit" class="btn btn-primary btn-sm">เพิ่มข้อมูล</button>
+                    </div>
+                </form>
+
+                <ul id="detail-notes-list" class="notes-list">
+                    <!-- Rendered by app.js -->
+                </ul>
+            </div>
+        </div>
+
+        <div class="drawer-footer admin-only">
+            <button id="btn-drawer-edit" class="btn btn-secondary" type="button">แก้ไขข้อมูลงาน</button>
+            <button id="btn-drawer-delete" class="btn btn-danger-outline" type="button">ลบงานนี้</button>
+        </div>
+    </aside>
+
+    <!-- Modal: Create / Edit Task (CRUD) -->
+    <div id="task-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="task-modal-title">เพิ่มงานใหม่</h2>
+                <button class="icon-btn" data-close-modal="task-modal" type="button" aria-label="ปิด">✕</button>
+            </div>
+            <form id="task-form" class="modal-body">
+                <input type="hidden" id="task-id">
+                <div class="form-group">
+                    <label for="task-title">ชื่องาน <span class="req">*</span></label>
+                    <input type="text" id="task-title" required placeholder="เช่น จัดทำรายงานสรุปผลประจำเดือน">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-assignee">ผู้รับผิดชอบ</label>
+                        <input type="text" id="task-assignee" placeholder="เช่น คุณสมชาย">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-category">หมวดหมู่</label>
+                        <input type="text" id="task-category" placeholder="เช่น เอกสาร / พัฒนาระบบ" value="ทั่วไป">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-progress">ระดับความคืบหน้า</label>
+                        <select id="task-progress">
+                            <option value="0">0% - ยังไม่เริ่มดำเนินการ</option>
+                            <option value="25">25% - ดำเนินการ 25%</option>
+                            <option value="50">50% - ดำเนินการ 50%</option>
+                            <option value="75">75% - ดำเนินการ 75%</option>
+                            <option value="100">100% - ดำเนินการเรียบร้อย</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-due-date">กำหนดส่ง</label>
+                        <input type="date" id="task-due-date">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="task-description">รายละเอียดเพิ่มเติม</label>
+                    <textarea id="task-description" rows="3" placeholder="ระบุขอบเขตงาน หมายเหตุ หรือข้อมูลประกอบ..."></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="task-modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-task">บันทึกข้อมูล</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Supabase Connection Settings -->
+    <div id="db-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="db-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="db-modal-title">เชื่อมต่อฐานข้อมูล Supabase</h2>
+                <button class="icon-btn" data-close-modal="db-modal" type="button" aria-label="ปิด">✕</button>
+            </div>
+            <form id="db-form" class="modal-body">
+                <p class="modal-hint">
+                    ระบบจะทำงานในโหมดทดลอง (LocalStorage) โดยอัตโนมัติ หากต้องการเก็บข้อมูลออนไลน์ร่วมกันทั้งทีมและเร็วกว่า Google Sheets สามารถนำค่าจาก <strong>Supabase &gt; Project Settings &gt; API</strong> มาวางที่นี่ได้เลย
+                </p>
+                <div class="form-group">
+                    <label for="supabase-url">Project URL</label>
+                    <input type="url" id="supabase-url" placeholder="https://xxxxx.supabase.co">
+                </div>
+                <div class="form-group">
+                    <label for="supabase-key">Anon Public Key</label>
+                    <input type="text" id="supabase-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6...">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btn-disconnect-db" class="btn btn-danger-outline">กลับไปใช้โหมด Local</button>
+                    <button type="submit" class="btn btn-primary">เชื่อมต่อและซิงค์ข้อมูล</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Import from Google Sheets / CSV -->
+    <div id="import-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="import-modal-title">นำเข้าข้อมูลจาก Google Sheets / CSV</h2>
+                <button class="icon-btn" data-close-modal="import-modal" type="button" aria-label="ปิด">✕</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-hint">
+                    รองรับไฟล์ <code>.csv</code> ที่ดาวน์โหลดจาก Google Sheets (File &gt; Download &gt; CSV) หรือวางลิงก์ที่ Publish to web เป็น CSV ระบบจะอ่านคอลัมน์ <strong>ชื่องาน, 25%, 50%, 75%, 100%, ผู้รับผิดชอบ</strong> ให้อัตโนมัติ
+                </p>
+
+                <div class="form-group">
+                    <label for="sheet-csv-url">วิธีที่ 1: วางลิงก์ Google Sheets (Publish as CSV)</label>
+                    <div class="inline-input-group">
+                        <input type="url" id="sheet-csv-url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv">
+                        <button type="button" id="btn-fetch-sheet" class="btn btn-primary">ดึงข้อมูล</button>
+                    </div>
+                </div>
+
+                <div class="divider-text">หรือ</div>
+
+                <div class="form-group">
+                    <label for="csv-file-input">วิธีที่ 2: อัปโหลดไฟล์ .CSV จากเครื่อง</label>
+                    <input type="file" id="csv-file-input" accept=".csv,text/csv">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Admin Settings (หลังบ้าน) -->
+    <div id="admin-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+        <div class="modal-card modal-lg">
+            <div class="modal-header">
+                <h2 id="admin-modal-title">ตั้งค่าระบบหลังบ้าน (Admin)</h2>
+                <button class="icon-btn" data-close-modal="admin-modal" type="button" aria-label="ปิด">✕</button>
+            </div>
+            <form id="admin-form" class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cfg-title">ข้อความหัวข้อระบบ</label>
+                        <input type="text" id="cfg-title" placeholder="ระบบติดตามการดำเนินงาน" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cfg-subtitle">ข้อความคำอธิบายย่อย</label>
+                        <input type="text" id="cfg-subtitle" placeholder="Progress Tracker & Milestone Dashboard">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>โลโก้ระบบ (ปรับขนาดอัตโนมัติให้อยู่ในกรอบ 48×48 px)</label>
+                    <div class="logo-config-row">
+                        <div class="logo-preview-box">
+                            <img id="cfg-logo-preview" class="hidden" alt="ตัวอย่างโลโก้">
+                            <span id="cfg-logo-placeholder">โลโก้เริ่มต้น</span>
+                        </div>
+                        <div class="logo-inputs">
+                            <input type="url" id="cfg-logo-url" placeholder="วางลิงก์ URL ของรูปภาพโลโก้">
+                            <div class="logo-actions">
+                                <label class="btn btn-secondary btn-sm file-btn">
+                                    อัปโหลดรูปภาพ
+                                    <input type="file" id="cfg-logo-file" accept="image/*" class="hidden">
+                                </label>
+                                <button type="button" id="btn-reset-logo" class="btn btn-danger-outline btn-sm">ใช้โลโก้เริ่มต้น</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cfg-font-size">ขนาดตัวอักษรหัวข้อหลัก</label>
+                        <select id="cfg-font-size">
+                            <option value="18">เล็ก (18px)</option>
+                            <option value="20" selected>มาตรฐาน (20px)</option>
+                            <option value="24">ใหญ่ (24px)</option>
+                            <option value="28">ใหญ่มาก (28px)</option>
+                            <option value="32">พิเศษ (32px)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cfg-theme-color">สีธีมหลักของเว็บ</label>
+                        <div class="theme-picker-row">
+                            <input type="color" id="cfg-theme-color" value="#2563eb" aria-label="เลือกสีธีม">
+                            <div class="theme-swatches">
+                                <button type="button" class="swatch" data-color="#2563eb" style="background:#2563eb" title="น้ำเงิน"></button>
+                                <button type="button" class="swatch" data-color="#0d9488" style="background:#0d9488" title="เขียวมรกต"></button>
+                                <button type="button" class="swatch" data-color="#7c3aed" style="background:#7c3aed" title="ม่วง"></button>
+                                <button type="button" class="swatch" data-color="#ea580c" style="background:#ea580c" title="ส้ม"></button>
+                                <button type="button" class="swatch" data-color="#e11d48" style="background:#e11d48" title="แดงกุหลาบ"></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cfg-admin-pin">เปลี่ยนรหัส PIN หลักของ Admin</label>
+                        <input type="password" id="cfg-admin-pin" maxlength="32" placeholder="เว้นว่างหากไม่ต้องการเปลี่ยน (เริ่มต้น: 1234)">
+                    </div>
+                    <div class="form-group">
+                        <label>สิทธิ์ของผู้ใช้งานทั่วไป (หน้าหลัก)</label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" id="cfg-allow-user-tick">
+                            <span>อนุญาตให้ User ติ๊กอัปเดต % ได้ (หากไม่ติ๊ก = ดูอย่างเดียว)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Staff / Editor Permissions -->
+                <div class="staff-box">
+                    <div class="staff-box-head">
+                        <strong>จัดการผู้ช่วยอัปเดตข้อมูลและสิทธิ์ (Staff / Editor)</strong>
+                        <span class="staff-hint">เพิ่มบัญชีเพื่อให้ทีมงานช่วยอัปเดตงานผ่านหน้า #/admin</span>
+                    </div>
+                    <div class="staff-add-row">
+                        <input type="text" id="staff-name" placeholder="ชื่อ-สกุล (เช่น คุณนิดา)">
+                        <input type="text" id="staff-username" placeholder="ชื่อผู้ใช้ (เช่น nida)">
+                        <input type="text" id="staff-pin" placeholder="รหัสผ่าน / PIN">
+                        <select id="staff-role">
+                            <option value="editor">Editor (อัปเดตข้อมูลงาน)</option>
+                            <option value="admin">Admin (จัดการได้ทั้งหมด)</option>
+                        </select>
+                        <button type="button" id="btn-add-staff" class="btn btn-secondary btn-sm">+ เพิ่ม</button>
+                    </div>
+                    <ul id="staff-list" class="staff-list"></ul>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="admin-modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">บันทึกการตั้งค่า</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Admin PIN Prompt -->
+    <div id="pin-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+        <div class="modal-card modal-sm">
+            <div class="modal-header">
+                <h2 id="pin-modal-title">ยืนยันสิทธิ์ผู้ดูแลระบบ (Admin)</h2>
+                <button class="icon-btn" data-close-modal="pin-modal" type="button" aria-label="ปิด">✕</button>
+            </div>
+            <form id="pin-form" class="modal-body">
+                <p class="modal-hint">สำหรับ <strong>Admin หลัก</strong> ให้เว้นชื่อผู้ใช้ว่างไว้ แล้วกรอก PIN (ค่าเริ่มต้น <code>1234</code>)<br>หากเป็น <strong>ทีมงาน/Editor</strong> ให้กรอกชื่อผู้ใช้และรหัสผ่านที่ Admin ตั้งให้</p>
+                <div class="form-group">
+                    <label for="pin-username">ชื่อผู้ใช้ (เว้นว่างได้สำหรับ Admin หลัก)</label>
+                    <input type="text" id="pin-username" placeholder="เช่น nida (หรือเว้นว่าง)">
+                </div>
+                <div class="form-group">
+                    <label for="pin-input">รหัสผ่าน / PIN</label>
+                    <input type="password" id="pin-input" required placeholder="กรอกรหัสผ่านหรือ PIN">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="pin-modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">ยืนยัน</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

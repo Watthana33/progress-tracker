@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คู่มือการใช้งาน ทดสอบ Admin และ Deploy | Progress Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #475569;
+            --primary: #2563eb;
+            --primary-soft: #eff6ff;
+            --success: #16a34a;
+            --success-soft: #f0fdf4;
+            --orange: #ea580c;
+            --orange-soft: #fff7ed;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+        }
+        .wrap {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 28px 20px 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .hero {
+            background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+            color: #fff;
+            padding: 28px 30px;
+            border-radius: 18px;
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.22);
+        }
+        .hero h1 { margin: 0 0 6px; font-size: 1.55rem; }
+        .hero p { margin: 0 0 16px; opacity: 0.92; font-size: 0.96rem; }
+        .hero-links { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-link {
+            display: inline-block;
+            padding: 9px 16px;
+            border-radius: 9px;
+            background: #fff;
+            color: var(--primary);
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .btn-link.outline {
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .card h2 {
+            margin: 0 0 12px;
+            font-size: 1.18rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .badge-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: inline-grid;
+            place-items: center;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+        .alert {
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            margin: 10px 0;
+        }
+        .alert-info { background: var(--primary-soft); border: 1px solid #bfdbfe; }
+        .alert-warn { background: var(--orange-soft); border: 1px solid #fed7aa; }
+        .alert-ok { background: var(--success-soft); border: 1px solid #bbf7d0; }
+        code {
+            background: #f1f5f9;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-family: Consolas, monospace;
+            font-size: 0.88rem;
+            color: #0f172a;
+        }
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 14px 16px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 0.86rem;
+            line-height: 1.5;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            text-align: left;
+        }
+        th { background: #f8fafc; }
+        ul, ol { margin: 8px 0; padding-left: 22px; }
+        li { margin-bottom: 6px; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header class="hero">
+            <h1>คู่มือการใช้งาน ทดสอบ Admin และ Deploy ระบบ</h1>
+            <p>สรุปขั้นตอนการทดสอบบนเครื่อง การเพิ่มผู้ช่วยอัปเดตข้อมูล การจัดการรหัสผ่าน และวิธีนำขึ้น GitHub เพื่อใช้งานออนไลน์</p>
+            <div class="hero-links">
+                <a class="btn-link" href="index.html">เปิดหน้าผู้ใช้งานทั่วไป (User)</a>
+                <a class="btn-link outline" href="index.html#/admin">เปิดหน้าจัดการระบบ (Admin)</a>
+            </div>
+        </header>
+
+        <!-- Section 1 -->
+        <section class="card">
+            <h2><span class="badge-num">1</span> วิธีทดสอบฝั่ง Admin บนเครื่อง (ทำไมเข้า /admin ไม่ได้?)</h2>
+            <div class="alert alert-warn">
+                <strong>สาเหตุที่เข้า <code>/admin</code> ไม่ได้บนเครื่อง:</strong><br>
+                หากเปิดไฟล์ตรงๆ ในเบราว์เซอร์ (เช่น <code>file:///e:/progressChart/index.html</code>) แล้วไปพิมพ์ต่อท้ายเป็น <code>index.html/admin</code> เบราว์เซอร์จะมองหาไฟล์ชื่อนั้นไม่เจอครับ
+            </div>
+            <p><strong>วิธีทดสอบฝั่ง Admin ที่ใช้งานได้ 100% บนเครื่อง:</strong></p>
+            <ol>
+                <li>เปิดหน้า Admin ด้วยการต่อท้ายด้วย <code>#/admin</code> หรือ <code>?admin</code> เช่น:<br>
+                    <code>file:///e:/progressChart/index.html#/admin</code> หรือ <code>index.html?admin</code>
+                </li>
+                <li>หรือกดปุ่ม <strong>"เปิดหน้าจัดการระบบ (Admin)"</strong> ด้านบนของคู่มือนี้ได้เลย</li>
+                <li>เมื่อหน้าต่างยืนยันสิทธิ์เด้งขึ้นมา ให้เว้นช่องชื่อผู้ใช้ว่างไว้ แล้วกรอก <strong>รหัส PIN เริ่มต้น: <code>1234</code></strong></li>
+            </ol>
+            <div class="alert alert-info">
+                <strong>ทิป:</strong> แนะนำให้ติดตั้ง Extension <strong>Live Server</strong> ใน VS Code แล้วคลิกขวาที่ <code>index.html</code> &gt; Open with Live Server จะได้ลิงก์ <code>http://127.0.0.1:5500/#/admin</code> สำหรับทดสอบได้เหมือนเว็บจริงครับ
+            </div>
+        </section>
+
+        <!-- Section 2 -->
+        <section class="card">
+            <h2><span class="badge-num">2</span> การจัดการสิทธิ์ รหัสผ่าน และเพิ่มผู้ช่วยอัปเดตข้อมูล</h2>
+            <p>เมื่อเข้าสู่ระบบ Admin แล้ว กดปุ่ม <strong>"ตั้งค่าหลังบ้าน"</strong> ด้านบน จะสามารถจัดการสิทธิ์ได้ 3 ระดับ:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ระดับสิทธิ์</th>
+                        <th>เข้าหน้าไหน</th>
+                        <th>สิ่งที่ทำได้</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Admin (ผู้ดูแลหลัก)</strong></td>
+                        <td><code>#/admin</code> (ใช้ PIN หลัก หรือบัญชี Admin)</td>
+                        <td>ทำได้ทุกอย่าง: เพิ่ม/ลบ/แก้ไขงาน, นำเข้า Sheet, ตั้งค่าโลโก้/สี/หัวข้อ, เชื่อมต่อ Supabase, เพิ่มบัญชีและเปลี่ยนรหัสผ่าน</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Editor (ผู้ช่วยอัปเดต)</strong></td>
+                        <td><code>#/admin</code> (กรอกชื่อผู้ใช้ + รหัสผ่าน)</td>
+                        <td>เพิ่ม/แก้ไข/ลบงาน, ติ๊กความคืบหน้า 25%-100%, เพิ่มบันทึกเพิ่มเติม, นำเข้า/ส่งออก CSV <strong>(แต่แก้ตั้งค่าหลังบ้านและรหัสผ่านไม่ได้)</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>User (ผู้ใช้งานทั่วไป)</strong></td>
+                        <td>หน้าหลักปกติ (<code>index.html</code>)</td>
+                        <td>ดูภาพรวม, กราฟแท่ง, ค้นหา, ดูรายละเอียดงาน (ไม่เห็นแถบปุ่มจัดการด้านบน)</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p style="margin-top:12px;"><strong>วิธีเพิ่มผู้ช่วยอัปเดตข้อมูลและเปลี่ยนรหัสผ่าน:</strong></p>
+            <ol>
+                <li>เข้า <code>#/admin</code> &gt; กด <strong>"ตั้งค่าหลังบ้าน"</strong></li>
+                <li>เปลี่ยน <strong>"รหัส PIN หลักของ Admin"</strong> จาก <code>1234</code> เป็นรหัสที่คุณต้องการ</li>
+                <li>ในกล่อง <strong>"จัดการผู้ช่วยอัปเดตข้อมูลและสิทธิ์"</strong> กรอก ชื่อ-สกุล, ชื่อผู้ใช้ (เช่น <code>nida</code>), รหัสผ่าน และเลือกสิทธิ์ <code>Editor</code> แล้วกด <strong>+ เพิ่ม</strong></li>
+                <li>กด <strong>"บันทึกการตั้งค่า"</strong> จากนั้นส่งลิงก์ <code>#/admin</code> พร้อมชื่อผู้ใช้และรหัสผ่านให้ทีมงานเข้าช่วยอัปเดตได้เลย</li>
+            </ol>
+        </section>
+
+        <!-- Section 3 -->
+        <section class="card">
+            <h2><span class="badge-num">3</span> เชื่อมต่อฐานข้อมูล Supabase (เพื่อให้ทีมเห็นข้อมูลตรงกัน)</h2>
+            <p>โหมด Local จะเก็บข้อมูลไว้เฉพาะเครื่องที่เปิด หากต้องการให้ทุกคนเห็นข้อมูลเดียวกันแบบออนไลน์:</p>
+            <ol>
+                <li>สมัครและสร้างโปรเจกต์ฟรีที่ <strong>supabase.com</strong></li>
+                <li>ไปที่เมนู <strong>SQL Editor</strong> &gt; คัดลอกโค้ดทั้งหมดจากไฟล์ <code>supabase_schema.sql</code> มาวางแล้วกด <strong>Run</strong></li>
+                <li>ไปที่ <strong>Project Settings &gt; API</strong> คัดลอก <code>Project URL</code> และ <code>anon public key</code></li>
+                <li>กลับมาที่หน้าเว็บฝั่ง Admin กดปุ่ม <strong>"โหมดทดลอง (Local)"</strong> มุมบน &gt; วางค่าทั้ง 2 ช่องแล้วกดเชื่อมต่อ</li>
+            </ol>
+        </section>
+
+        <!-- Section 4 -->
+        <section class="card">
+            <h2><span class="badge-num">4</span> ขั้นตอนนำระบบขึ้น GitHub และ Deploy ใช้งานจริง (ฟรี)</h2>
+            <p><strong>ขั้นตอนที่ 1: นำโปรเจกต์ขึ้น GitHub</strong></p>
+            <ol>
+                <li>สร้าง Repository ใหม่บน <strong>github.com</strong> (ตั้งชื่อเช่น <code>progress-tracker</code>)</li>
+                <li>เปิด Terminal ในโฟลเดอร์ <code>e:\progressChart</code> แล้วรันคำสั่งด้านล่าง:</li>
+            </ol>
+            <pre>git init
+git add .
+git commit -m "Initial progress tracker system"
+git branch -M main
+git remote add origin https://github.com/ชื่อผู้ใช้ของคุณ/progress-tracker.git
+git push -u origin main</pre>
+
+            <p><strong>ขั้นตอนที่ 2: Deploy ขึ้นเว็บฟรี (เลือกใช้วิธีใดวิธีหนึ่ง)</strong></p>
+            <ul>
+                <li><strong>วิธีที่ A — GitHub Pages (ง่ายสุด ไม่ต้องสมัครเพิ่ม):</strong><br>
+                    ไปที่ Repository บน GitHub &gt; <strong>Settings &gt; Pages</strong> &gt; ช่อง Branch เลือก <code>main</code> และโฟลเดอร์ <code>/ (root)</code> กด <strong>Save</strong> รอ 1–2 นาทีจะได้ลิงก์เว็บ เช่น <code>https://username.github.io/progress-tracker/</code> (เข้า Admin ที่ <code>.../#/admin</code>)
+                </li>
+                <li><strong>วิธีที่ B — Vercel หรือ Netlify (แนะนำ รองรับ /admin สวยงาม):</strong><br>
+                    ล็อกอิน <strong>vercel.com</strong> หรือ <strong>netlify.com</strong> ด้วย GitHub &gt; กด <strong>Add New Project / Import from Git</strong> &gt; เลือก Repository <code>progress-tracker</code> &gt; กด <strong>Deploy</strong> ได้ลิงก์เว็บใช้งานทันทีครับ
+                </li>
+            </ul>
+            <div class="alert alert-ok">
+                <strong>สรุปลิงก์ที่จะแจกให้ทีมงานหลัง Deploy:</strong><br>
+                • ลิงก์สำหรับผู้บริหาร/ผู้ดูทั่วไป: <code>https://เว็บของคุณ/</code><br>
+                • ลิงก์สำหรับ Admin / ผู้ช่วยอัปเดตข้อมูล: <code>https://เว็บของคุณ/#/admin</code>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
