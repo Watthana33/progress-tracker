@@ -3,6 +3,10 @@
 
     const STORAGE_KEY = 'progress_tracker_tasks_v1';
     const SUPABASE_CFG_KEY = 'progress_tracker_supabase_cfg';
+    const DEFAULT_SUPABASE_CONFIG = {
+        url: 'https://yucofzgkwkvcdkuthudy.supabase.co',
+        key: 'sb_publishable_E6Lwdayrn6aq8LcM9WHtPA_zR18lyOU'
+    };
     const SETTINGS_KEY = 'progress_tracker_settings_v1';
     const ROLE_KEY = 'progress_tracker_role_v1';
     const MILESTONES = [25, 50, 75, 100];
@@ -627,11 +631,11 @@
     async function initSupabaseFromSavedConfig() {
         try {
             const saved = JSON.parse(localStorage.getItem(SUPABASE_CFG_KEY) || 'null');
-            if (saved && saved.url && saved.key && window.supabase) {
-                el.supabaseUrlInput.value = saved.url;
-                el.supabaseKeyInput.value = saved.key;
-                await connectSupabase(saved.url, saved.key, true);
-                return true;
+            const cfg = (saved && saved.url && saved.key) ? saved : DEFAULT_SUPABASE_CONFIG;
+            if (cfg && cfg.url && cfg.key && window.supabase) {
+                el.supabaseUrlInput.value = cfg.url;
+                el.supabaseKeyInput.value = cfg.key;
+                return await connectSupabase(cfg.url, cfg.key, true);
             }
         } catch {
             // Fallback to local mode
@@ -660,6 +664,34 @@
             localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify({ url: cleanUrl, key: cleanKey }));
             el.supabaseUrlInput.value = cleanUrl;
             state.tasks = (data || []).map(normalizeTask);
+
+            // Sync app_settings from Supabase so all devices see the same title/logo/theme/staff
+            try {
+                const { data: remoteSettings } = await client
+                    .from('app_settings')
+                    .select('*')
+                    .eq('id', 'default')
+                    .maybeSingle();
+                if (remoteSettings) {
+                    state.settings = {
+                        ...DEFAULT_SETTINGS,
+                        ...state.settings,
+                        site_title: remoteSettings.site_title || DEFAULT_SETTINGS.site_title,
+                        site_subtitle: remoteSettings.site_subtitle ?? DEFAULT_SETTINGS.site_subtitle,
+                        logo_url: remoteSettings.logo_url ?? '',
+                        font_size: Number(remoteSettings.font_size) || 20,
+                        theme_color: remoteSettings.theme_color || DEFAULT_SETTINGS.theme_color,
+                        allow_user_tick: Boolean(remoteSettings.allow_user_tick),
+                        admin_pin_hash: remoteSettings.admin_pin || state.settings.admin_pin_hash,
+                        staff_users: Array.isArray(remoteSettings.staff_users) ? remoteSettings.staff_users : []
+                    };
+                    localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+                    applySettings();
+                }
+            } catch {
+                // Ignore if app_settings doesn't exist yet
+            }
+
             updateDbBadge();
             renderAll();
             if (!silent) showToast('เชื่อมต่อ Supabase และซิงค์ข้อมูลสำเร็จ', 'success');
