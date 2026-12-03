@@ -432,6 +432,145 @@ body {
     color: var(--warning);
 }
 
+/* Homecoming Table & Merch Cards */
+.homecoming-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.hc-section-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 0 4px;
+}
+
+.hc-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.92rem;
+    flex-wrap: wrap;
+}
+
+.hc-live-dot {
+    background: var(--success);
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+}
+
+.hc-updated-at {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.hc-section-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.homecoming-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+.hc-card {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.hc-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.hc-eyebrow {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.hc-title {
+    margin: 2px 0 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+}
+
+.hc-link-btn {
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.hc-metric-row {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+}
+
+.hc-big-num {
+    font-size: 1.95rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--orange);
+}
+
+.hc-shirt-card .hc-big-num { color: var(--primary); }
+.hc-cup-card .hc-big-num { color: #0891b2; }
+.hc-coin-card .hc-big-num { color: #7c3aed; }
+
+.hc-unit {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.hc-breakdown-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+    color: var(--text);
+}
+
+.hc-breakdown-lines small {
+    color: var(--text-muted);
+}
+
+.hc-sub-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.hc-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+@media (max-width: 1080px) {
+    .homecoming-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .homecoming-grid {
+        grid-template-columns: 1fr;
+    }
+    .hc-admin-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 .kpi-foot {
     font-size: 0.78rem;
     color: var(--text-muted);

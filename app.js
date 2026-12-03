@@ -17,7 +17,27 @@
         theme_color: '#2563eb',
         allow_user_tick: false,
         admin_pin_hash: '',
-        staff_users: []
+        staff_users: [],
+        homecoming_stats: {
+            table_booked: 9,
+            table_total: 174,
+            table_free: 165,
+            polo_total: 871,
+            polo_online: 251,
+            polo_pos: 620,
+            round_total: 62,
+            round_online: 57,
+            round_pos: 5,
+            cup_total: 78,
+            cup_online: 46,
+            cup_pos: 32,
+            cup_rem: 906,
+            coin_total: 104,
+            coin_online: 65,
+            coin_pos: 39,
+            coin_rem: 895,
+            source_url: 'https://homecoming.udontech.ac.th/'
+        }
     };
 
     const DEMO_TASKS = [
@@ -185,7 +205,34 @@
         staffUsername: document.getElementById('staff-username'),
         staffPin: document.getElementById('staff-pin'),
         staffRole: document.getElementById('staff-role'),
-        staffList: document.getElementById('staff-list')
+        staffList: document.getElementById('staff-list'),
+        hcTableBooked: document.getElementById('hc-table-booked'),
+        hcTableTotal: document.getElementById('hc-table-total'),
+        hcTableFree: document.getElementById('hc-table-free'),
+        hcTableBar: document.getElementById('hc-table-bar'),
+        hcShirtTotal: document.getElementById('hc-shirt-total'),
+        hcPoloTotal: document.getElementById('hc-polo-total'),
+        hcPoloOnline: document.getElementById('hc-polo-online'),
+        hcPoloPos: document.getElementById('hc-polo-pos'),
+        hcRoundTotal: document.getElementById('hc-round-total'),
+        hcRoundOnline: document.getElementById('hc-round-online'),
+        hcRoundPos: document.getElementById('hc-round-pos'),
+        hcCupTotal: document.getElementById('hc-cup-total'),
+        hcCupOnline: document.getElementById('hc-cup-online'),
+        hcCupPos: document.getElementById('hc-cup-pos'),
+        hcCupRem: document.getElementById('hc-cup-rem'),
+        hcCoinTotal: document.getElementById('hc-coin-total'),
+        hcCoinOnline: document.getElementById('hc-coin-online'),
+        hcCoinPos: document.getElementById('hc-coin-pos'),
+        hcCoinRem: document.getElementById('hc-coin-rem'),
+        hcUpdatedAt: document.getElementById('hc-updated-at'),
+        hcLinkSource: document.getElementById('hc-link-source'),
+        btnRefreshHc: document.getElementById('btn-refresh-hc'),
+        cfgHcBooked: document.getElementById('cfg-hc-booked'),
+        cfgHcTotal: document.getElementById('cfg-hc-total'),
+        cfgHcPolo: document.getElementById('cfg-hc-polo'),
+        cfgHcRound: document.getElementById('cfg-hc-round'),
+        cfgHcUrl: document.getElementById('cfg-hc-url')
     };
 
     // --- Password Hashing (SHA-256 + Salt, works on HTTPS, localhost, and file://) ---
@@ -327,6 +374,138 @@
         }
 
         applyRoleUI();
+        renderHomecomingStats();
+    }
+
+    function renderHomecomingStats(liveData = null) {
+        const hc = liveData || { ...DEFAULT_SETTINGS.homecoming_stats, ...(state.settings.homecoming_stats || {}) };
+        const booked = Number(hc.table_booked) || 0;
+        const total = Math.max(1, Number(hc.table_total) || 174);
+        const free = hc.table_free != null ? Number(hc.table_free) : Math.max(0, total - booked);
+        const pct = Math.min(100, Math.round((booked / total) * 100));
+
+        const poloTotal = Number(hc.polo_total ?? hc.shirt_polo ?? 0);
+        const poloOnline = Number(hc.polo_online ?? 0);
+        const poloPos = Number(hc.polo_pos ?? hc.shirt_polo ?? 0);
+
+        const roundTotal = Number(hc.round_total ?? hc.shirt_round ?? 0);
+        const roundOnline = Number(hc.round_online ?? 0);
+        const roundPos = Number(hc.round_pos ?? hc.shirt_round ?? 0);
+
+        const cupTotal = Number(hc.cup_total ?? 0);
+        const cupOnline = Number(hc.cup_online ?? 0);
+        const cupPos = Number(hc.cup_pos ?? 0);
+        const cupRem = Number(hc.cup_rem ?? 0);
+
+        const coinTotal = Number(hc.coin_total ?? 0);
+        const coinOnline = Number(hc.coin_online ?? 0);
+        const coinPos = Number(hc.coin_pos ?? 0);
+        const coinRem = Number(hc.coin_rem ?? 0);
+
+        const url = hc.source_url || 'https://homecoming.udontech.ac.th/';
+
+        const setTxt = (node, val) => { if (node) node.textContent = Number(val).toLocaleString('th-TH'); };
+
+        setTxt(el.hcTableBooked, booked);
+        setTxt(el.hcTableTotal, total);
+        setTxt(el.hcTableFree, free);
+        if (el.hcTableBar) {
+            el.hcTableBar.style.width = `${pct}%`;
+            el.hcTableBar.className = `progress-fill ${getProgressTone(pct)}`;
+        }
+
+        setTxt(el.hcShirtTotal, poloTotal + roundTotal);
+        setTxt(el.hcPoloTotal, poloTotal);
+        setTxt(el.hcPoloOnline, poloOnline);
+        setTxt(el.hcPoloPos, poloPos);
+        setTxt(el.hcRoundTotal, roundTotal);
+        setTxt(el.hcRoundOnline, roundOnline);
+        setTxt(el.hcRoundPos, roundPos);
+
+        setTxt(el.hcCupTotal, cupTotal);
+        setTxt(el.hcCupOnline, cupOnline);
+        setTxt(el.hcCupPos, cupPos);
+        setTxt(el.hcCupRem, cupRem);
+
+        setTxt(el.hcCoinTotal, coinTotal);
+        setTxt(el.hcCoinOnline, coinOnline);
+        setTxt(el.hcCoinPos, coinPos);
+        setTxt(el.hcCoinRem, coinRem);
+
+        if (el.hcLinkSource) el.hcLinkSource.href = url;
+    }
+
+    function parseSalesSummary(data) {
+        const ev = Array.isArray(data.events) && data.events[0] ? data.events[0] : {};
+        const merch = Array.isArray(data.merch) ? data.merch : [];
+
+        const sumGroup = (keyword) => merch
+            .filter(m => String(m.productName || '').includes(keyword))
+            .reduce((acc, m) => ({
+                confirmed: acc.confirmed + (Number(m.confirmed) || 0),
+                online: acc.online + (Number(m.online) || 0),
+                pos: acc.pos + (Number(m.pos) || 0),
+                remaining: acc.remaining + (Number(m.remaining) || 0)
+            }), { confirmed: 0, online: 0, pos: 0, remaining: 0 });
+
+        const polo = sumGroup('คอปก');
+        const round = sumGroup('คอกลม');
+        const cup = sumGroup('แก้วน้ำ');
+        const coin = sumGroup('เหรียญ');
+
+        return {
+            table_booked: Number(ev.tables?.confirmed ?? 0),
+            table_total: Number(ev.totalTables ?? 174),
+            table_free: Number(ev.freeTables ?? 0),
+            polo_total: polo.confirmed,
+            polo_online: polo.online,
+            polo_pos: polo.pos,
+            round_total: round.confirmed,
+            round_online: round.online,
+            round_pos: round.pos,
+            cup_total: cup.confirmed,
+            cup_online: cup.online,
+            cup_pos: cup.pos,
+            cup_rem: cup.remaining,
+            coin_total: coin.confirmed,
+            coin_online: coin.online,
+            coin_pos: coin.pos,
+            coin_rem: coin.remaining,
+            source_url: state.settings.homecoming_stats?.source_url || 'https://homecoming.udontech.ac.th/',
+            generatedAt: data.generatedAt || new Date().toISOString()
+        };
+    }
+
+    async function fetchHomecomingLiveStats(manual = false) {
+        if (el.hcUpdatedAt) el.hcUpdatedAt.textContent = 'กำลังดึงข้อมูลสด...';
+        const endpoints = [
+            '/api/homecoming',
+            '/.netlify/functions/homecoming',
+            'https://homecoming.udontech.ac.th/api/public/sales-summary'
+        ];
+
+        for (const ep of endpoints) {
+            try {
+                const res = await fetch(ep, { headers: { Accept: 'application/json' } });
+                if (!res.ok) continue;
+                const json = await res.json();
+                if (!json || (!json.merch && !json.events)) continue;
+
+                const parsed = parseSalesSummary(json);
+                renderHomecomingStats(parsed);
+                if (el.hcUpdatedAt) {
+                    el.hcUpdatedAt.textContent = `อัปเดตสด: ${formatDateTime(parsed.generatedAt)}`;
+                }
+                if (manual) showToast('อัปเดตยอดงานคืนสู่เหย้าล่าสุดแล้ว', 'success');
+                return true;
+            } catch {
+                // Try next endpoint
+            }
+        }
+
+        if (el.hcUpdatedAt) el.hcUpdatedAt.textContent = 'แสดงข้อมูลล่าสุดที่บันทึกไว้';
+        if (manual) showToast('ไม่สามารถดึงข้อมูลสดได้ในโหมดออฟไลน์/ติด CORS', 'error');
+        return false;
     }
 
     function applyRoleUI() {
@@ -358,7 +537,8 @@
                     theme_color: state.settings.theme_color,
                     allow_user_tick: Boolean(state.settings.allow_user_tick),
                     admin_pin: state.settings.admin_pin_hash || '',
-                    staff_users: state.settings.staff_users || []
+                    staff_users: state.settings.staff_users || [],
+                    homecoming_stats: state.settings.homecoming_stats || DEFAULT_SETTINGS.homecoming_stats
                 });
             } catch {
                 // Keep local settings even if app_settings table hasn't been created yet
@@ -465,7 +645,9 @@
             return false;
         }
         try {
-            const client = window.supabase.createClient(url.trim(), key.trim());
+            const cleanUrl = url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+            const cleanKey = key.trim();
+            const client = window.supabase.createClient(cleanUrl, cleanKey);
             const { data, error } = await client
                 .from('tasks')
                 .select('*')
@@ -475,7 +657,8 @@
 
             state.supabase = client;
             state.isOnline = true;
-            localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify({ url: url.trim(), key: key.trim() }));
+            localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify({ url: cleanUrl, key: cleanKey }));
+            el.supabaseUrlInput.value = cleanUrl;
             state.tasks = (data || []).map(normalizeTask);
             updateDbBadge();
             renderAll();
@@ -1157,6 +1340,10 @@
             if (row) openDrawer(row.dataset.chartId);
         });
 
+        if (el.btnRefreshHc) {
+            el.btnRefreshHc.addEventListener('click', () => fetchHomecomingLiveStats(true));
+        }
+
         el.btnToggleChartAll.addEventListener('click', () => {
             state.chartShowAll = !state.chartShowAll;
             renderInfographicChart();
@@ -1301,6 +1488,12 @@
             el.cfgThemeColor.value = s.theme_color || '#2563eb';
             el.cfgAdminPin.value = '';
             el.cfgAllowUserTick.checked = Boolean(s.allow_user_tick);
+            const hc = { ...DEFAULT_SETTINGS.homecoming_stats, ...(s.homecoming_stats || {}) };
+            el.cfgHcBooked.value = hc.table_booked;
+            el.cfgHcTotal.value = hc.table_total;
+            el.cfgHcPolo.value = hc.polo_total ?? hc.shirt_polo ?? 871;
+            el.cfgHcRound.value = hc.round_total ?? hc.shirt_round ?? 62;
+            el.cfgHcUrl.value = hc.source_url;
             draftStaffUsers = Array.isArray(s.staff_users) ? s.staff_users.map(u => ({ ...u })) : [];
             renderStaffList();
             updateLogoPreview(s.logo_url);
@@ -1348,7 +1541,15 @@
                 theme_color: el.cfgThemeColor.value || '#2563eb',
                 admin_pin_hash,
                 allow_user_tick: el.cfgAllowUserTick.checked,
-                staff_users: draftStaffUsers
+                staff_users: draftStaffUsers,
+                homecoming_stats: {
+                    ...(state.settings.homecoming_stats || DEFAULT_SETTINGS.homecoming_stats),
+                    table_booked: Number(el.cfgHcBooked.value) || 0,
+                    table_total: Math.max(1, Number(el.cfgHcTotal.value) || 174),
+                    polo_total: Number(el.cfgHcPolo.value) || 0,
+                    round_total: Number(el.cfgHcRound.value) || 0,
+                    source_url: el.cfgHcUrl.value.trim() || 'https://homecoming.udontech.ac.th/'
+                }
             });
             renderTable();
             closeModal('admin-modal');
@@ -1374,6 +1575,138 @@
             state.currentUserName = '';
         }
         applyRoleUI();
+        renderHomecomingStats();
+    }
+
+    function renderHomecomingStats(liveData = null) {
+        const hc = liveData || { ...DEFAULT_SETTINGS.homecoming_stats, ...(state.settings.homecoming_stats || {}) };
+        const booked = Number(hc.table_booked) || 0;
+        const total = Math.max(1, Number(hc.table_total) || 174);
+        const free = hc.table_free != null ? Number(hc.table_free) : Math.max(0, total - booked);
+        const pct = Math.min(100, Math.round((booked / total) * 100));
+
+        const poloTotal = Number(hc.polo_total ?? hc.shirt_polo ?? 0);
+        const poloOnline = Number(hc.polo_online ?? 0);
+        const poloPos = Number(hc.polo_pos ?? hc.shirt_polo ?? 0);
+
+        const roundTotal = Number(hc.round_total ?? hc.shirt_round ?? 0);
+        const roundOnline = Number(hc.round_online ?? 0);
+        const roundPos = Number(hc.round_pos ?? hc.shirt_round ?? 0);
+
+        const cupTotal = Number(hc.cup_total ?? 0);
+        const cupOnline = Number(hc.cup_online ?? 0);
+        const cupPos = Number(hc.cup_pos ?? 0);
+        const cupRem = Number(hc.cup_rem ?? 0);
+
+        const coinTotal = Number(hc.coin_total ?? 0);
+        const coinOnline = Number(hc.coin_online ?? 0);
+        const coinPos = Number(hc.coin_pos ?? 0);
+        const coinRem = Number(hc.coin_rem ?? 0);
+
+        const url = hc.source_url || 'https://homecoming.udontech.ac.th/';
+
+        const setTxt = (node, val) => { if (node) node.textContent = Number(val).toLocaleString('th-TH'); };
+
+        setTxt(el.hcTableBooked, booked);
+        setTxt(el.hcTableTotal, total);
+        setTxt(el.hcTableFree, free);
+        if (el.hcTableBar) {
+            el.hcTableBar.style.width = `${pct}%`;
+            el.hcTableBar.className = `progress-fill ${getProgressTone(pct)}`;
+        }
+
+        setTxt(el.hcShirtTotal, poloTotal + roundTotal);
+        setTxt(el.hcPoloTotal, poloTotal);
+        setTxt(el.hcPoloOnline, poloOnline);
+        setTxt(el.hcPoloPos, poloPos);
+        setTxt(el.hcRoundTotal, roundTotal);
+        setTxt(el.hcRoundOnline, roundOnline);
+        setTxt(el.hcRoundPos, roundPos);
+
+        setTxt(el.hcCupTotal, cupTotal);
+        setTxt(el.hcCupOnline, cupOnline);
+        setTxt(el.hcCupPos, cupPos);
+        setTxt(el.hcCupRem, cupRem);
+
+        setTxt(el.hcCoinTotal, coinTotal);
+        setTxt(el.hcCoinOnline, coinOnline);
+        setTxt(el.hcCoinPos, coinPos);
+        setTxt(el.hcCoinRem, coinRem);
+
+        if (el.hcLinkSource) el.hcLinkSource.href = url;
+    }
+
+    function parseSalesSummary(data) {
+        const ev = Array.isArray(data.events) && data.events[0] ? data.events[0] : {};
+        const merch = Array.isArray(data.merch) ? data.merch : [];
+
+        const sumGroup = (keyword) => merch
+            .filter(m => String(m.productName || '').includes(keyword))
+            .reduce((acc, m) => ({
+                confirmed: acc.confirmed + (Number(m.confirmed) || 0),
+                online: acc.online + (Number(m.online) || 0),
+                pos: acc.pos + (Number(m.pos) || 0),
+                remaining: acc.remaining + (Number(m.remaining) || 0)
+            }), { confirmed: 0, online: 0, pos: 0, remaining: 0 });
+
+        const polo = sumGroup('คอปก');
+        const round = sumGroup('คอกลม');
+        const cup = sumGroup('แก้วน้ำ');
+        const coin = sumGroup('เหรียญ');
+
+        return {
+            table_booked: Number(ev.tables?.confirmed ?? 0),
+            table_total: Number(ev.totalTables ?? 174),
+            table_free: Number(ev.freeTables ?? 0),
+            polo_total: polo.confirmed,
+            polo_online: polo.online,
+            polo_pos: polo.pos,
+            round_total: round.confirmed,
+            round_online: round.online,
+            round_pos: round.pos,
+            cup_total: cup.confirmed,
+            cup_online: cup.online,
+            cup_pos: cup.pos,
+            cup_rem: cup.remaining,
+            coin_total: coin.confirmed,
+            coin_online: coin.online,
+            coin_pos: coin.pos,
+            coin_rem: coin.remaining,
+            source_url: state.settings.homecoming_stats?.source_url || 'https://homecoming.udontech.ac.th/',
+            generatedAt: data.generatedAt || new Date().toISOString()
+        };
+    }
+
+    async function fetchHomecomingLiveStats(manual = false) {
+        if (el.hcUpdatedAt) el.hcUpdatedAt.textContent = 'กำลังดึงข้อมูลสด...';
+        const endpoints = [
+            '/api/homecoming',
+            '/.netlify/functions/homecoming',
+            'https://homecoming.udontech.ac.th/api/public/sales-summary'
+        ];
+
+        for (const ep of endpoints) {
+            try {
+                const res = await fetch(ep, { headers: { Accept: 'application/json' } });
+                if (!res.ok) continue;
+                const json = await res.json();
+                if (!json || (!json.merch && !json.events)) continue;
+
+                const parsed = parseSalesSummary(json);
+                renderHomecomingStats(parsed);
+                if (el.hcUpdatedAt) {
+                    el.hcUpdatedAt.textContent = `อัปเดตสด: ${formatDateTime(parsed.generatedAt)}`;
+                }
+                if (manual) showToast('อัปเดตยอดงานคืนสู่เหย้าล่าสุดแล้ว', 'success');
+                return true;
+            } catch {
+                // Try next endpoint
+            }
+        }
+
+        if (el.hcUpdatedAt) el.hcUpdatedAt.textContent = 'แสดงข้อมูลล่าสุดที่บันทึกไว้';
+        if (manual) showToast('ไม่สามารถดึงข้อมูลสดได้ในโหมดออฟไลน์/ติด CORS', 'error');
+        return false;
     }
 
     async function ensureHashedSettings() {
@@ -1411,6 +1744,7 @@
             updateDbBadge();
             renderAll();
         }
+        fetchHomecomingLiveStats(false);
     }
 
     init();

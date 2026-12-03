@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS public.app_settings (
     allow_user_tick BOOLEAN DEFAULT FALSE,
     admin_pin TEXT DEFAULT '1234',
     staff_users JSONB DEFAULT '[]'::jsonb,
+    homecoming_stats JSONB DEFAULT '{}'::jsonb,
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 

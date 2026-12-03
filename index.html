@@ -104,6 +104,99 @@
                 </div>
             </section>
 
+            <!-- Section 1.5: Homecoming Live Summary Cards -->
+            <section class="homecoming-section" aria-label="สรุปยอดงานคืนสู่เหย้า">
+                <div class="hc-section-bar">
+                    <div class="hc-section-title">
+                        <span class="status-dot hc-live-dot"></span>
+                        <strong>สรุปยอดงานคืนสู่เหย้า (ดึงข้อมูลจากเว็ปต้นทาง)</strong>
+                        <span id="hc-updated-at" class="hc-updated-at">กำลังซิงค์...</span>
+                    </div>
+                    <div class="hc-section-actions">
+                        <button type="button" id="btn-refresh-hc" class="action-mini">↻ รีเฟรชยอดสด</button>
+                        <a id="hc-link-source" href="https://homecoming.udontech.ac.th/" target="_blank" rel="noopener noreferrer" class="action-mini hc-link-btn">เปิดเว็บต้นทาง ↗</a>
+                    </div>
+                </div>
+
+                <div class="homecoming-grid">
+                    <!-- 1. การจองโต๊ะ -->
+                    <div class="card hc-card hc-table-card">
+                        <div class="hc-head">
+                            <div>
+                                <span class="hc-eyebrow">การจองโต๊ะ</span>
+                                <h3 class="hc-title">ยอดจองโต๊ะทั้งหมด</h3>
+                            </div>
+                        </div>
+                        <div class="hc-metric-row">
+                            <span id="hc-table-booked" class="hc-big-num">9</span>
+                            <span class="hc-unit">/ <span id="hc-table-total">174</span> โต๊ะ</span>
+                        </div>
+                        <div class="progress-track">
+                            <div id="hc-table-bar" class="progress-fill mid" style="width: 5%"></div>
+                        </div>
+                        <div class="hc-sub-pills">
+                            <span class="badge badge-neutral">ว่าง: <strong id="hc-table-free">165</strong> โต๊ะ</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. เสื้อที่ระลึก -->
+                    <div class="card hc-card hc-shirt-card">
+                        <div class="hc-head">
+                            <div>
+                                <span class="hc-eyebrow">ของที่ระลึก</span>
+                                <h3 class="hc-title">ยอดสั่งซื้อเสื้อทั้งหมด</h3>
+                            </div>
+                        </div>
+                        <div class="hc-metric-row">
+                            <span id="hc-shirt-total" class="hc-big-num">933</span>
+                            <span class="hc-unit">ตัว</span>
+                        </div>
+                        <div class="hc-breakdown-lines">
+                            <div>คอปก: <strong id="hc-polo-total">871</strong> <small>(ออนไลน์ <span id="hc-polo-online">251</span> / หน้าร้าน <span id="hc-polo-pos">620</span>)</small></div>
+                            <div>คอกลม: <strong id="hc-round-total">62</strong> <small>(ออนไลน์ <span id="hc-round-online">57</span> / หน้าร้าน <span id="hc-round-pos">5</span>)</small></div>
+                        </div>
+                    </div>
+
+                    <!-- 3. แก้วน้ำที่ระลึก -->
+                    <div class="card hc-card hc-cup-card">
+                        <div class="hc-head">
+                            <div>
+                                <span class="hc-eyebrow">ของที่ระลึก</span>
+                                <h3 class="hc-title">แก้วน้ำที่ระลึก</h3>
+                            </div>
+                        </div>
+                        <div class="hc-metric-row">
+                            <span id="hc-cup-total" class="hc-big-num">78</span>
+                            <span class="hc-unit">ชิ้น</span>
+                        </div>
+                        <div class="hc-sub-pills">
+                            <span class="badge badge-primary">ออนไลน์: <strong id="hc-cup-online">46</strong></span>
+                            <span class="badge badge-warning">หน้าร้าน: <strong id="hc-cup-pos">32</strong></span>
+                            <span class="badge badge-neutral">เหลือ: <strong id="hc-cup-rem">906</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- 4. เหรียญพระวิษณุ -->
+                    <div class="card hc-card hc-coin-card">
+                        <div class="hc-head">
+                            <div>
+                                <span class="hc-eyebrow">ของที่ระลึก</span>
+                                <h3 class="hc-title">เหรียญพระวิษณุ</h3>
+                            </div>
+                        </div>
+                        <div class="hc-metric-row">
+                            <span id="hc-coin-total" class="hc-big-num">104</span>
+                            <span class="hc-unit">เหรียญ</span>
+                        </div>
+                        <div class="hc-sub-pills">
+                            <span class="badge badge-primary">ออนไลน์: <strong id="hc-coin-online">65</strong></span>
+                            <span class="badge badge-warning">หน้าร้าน: <strong id="hc-coin-pos">39</strong></span>
+                            <span class="badge badge-neutral">เหลือ: <strong id="hc-coin-rem">895</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- Section 2: Donut Summary (Left) + Infographic Bar Chart (Right) -->
             <section class="dashboard-split" aria-label="ภาพรวมและกราฟความคืบหน้า">
                 <div class="card donut-card">
@@ -477,6 +570,36 @@
                             <input type="checkbox" id="cfg-allow-user-tick">
                             <span>อนุญาตให้ User ติ๊กอัปเดต % ได้ (หากไม่ติ๊ก = ดูอย่างเดียว)</span>
                         </label>
+                    </div>
+                </div>
+
+                <!-- Homecoming Stats Config -->
+                <div class="staff-box">
+                    <div class="staff-box-head">
+                        <strong>ตัวเลขสรุปยอดงานคืนสู่เหย้า (จองโต๊ะ &amp; เสื้อ)</strong>
+                        <span class="staff-hint">อัปเดตตัวเลขเพื่อแสดงในการ์ดหน้าแรกได้ทันที</span>
+                    </div>
+                    <div class="hc-admin-grid">
+                        <div class="form-group">
+                            <label for="cfg-hc-booked">โต๊ะที่จองแล้ว</label>
+                            <input type="number" id="cfg-hc-booked" min="0" value="9">
+                        </div>
+                        <div class="form-group">
+                            <label for="cfg-hc-total">โต๊ะทั้งหมด</label>
+                            <input type="number" id="cfg-hc-total" min="1" value="174">
+                        </div>
+                        <div class="form-group">
+                            <label for="cfg-hc-polo">เสื้อคอปก (ตัว)</label>
+                            <input type="number" id="cfg-hc-polo" min="0" value="620">
+                        </div>
+                        <div class="form-group">
+                            <label for="cfg-hc-round">เสื้อคอกลม (ตัว)</label>
+                            <input type="number" id="cfg-hc-round" min="0" value="5">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="cfg-hc-url">ลิงก์เว็บไซต์ต้นทาง</label>
+                        <input type="url" id="cfg-hc-url" value="https://homecoming.udontech.ac.th/">
                     </div>
                 </div>
 
